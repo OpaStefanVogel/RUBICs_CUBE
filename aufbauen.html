@@ -15,9 +15,10 @@
   <!--img id="id_img1" src="6594.png"/-->
   <img id="id_img2" src='undefined.jpg' height="100"/>
   </div>
-<button id='id_weiter'>weiter</button> 
-<button id='id_zurueck'>zurueck</button>
-<span id='id_log1'> </span>
+<button id='id_zurueck'>abbauen</button>
+<button id='id_weiter'>aufbauen</button> 
+<div id='id_log1'>&nbsp;</div>
+&nbsp;
 <div id="canvas"></div>
 <div id='Log_controls' style='font-family:Courier,monospace; white-space:pre;'> </div>
 <div id='Log' style='font-family:Courier,monospace; white-space:pre;'> </div>
@@ -665,7 +666,7 @@ function weiter() {
   setze_Rotation(frametime+4000);
   recorder[recind].getWorldPosition(Endposition);
   recorder[recind].getWorldQuaternion(Endquaternion);
-  setze_Rotation(frametime);
+  setze_Rotation(frametime+0);
   recorder[recind].getWorldPosition(Anfangsposition);
   recorder[recind].getWorldQuaternion(Anfangsquaternion);
   recorder[recind].getWorldPosition(neue_Targetposition);
@@ -737,16 +738,37 @@ function bewege_aktuellen_Klotz() {
   setze_Rotation(frametime);
   }
 
+let Zeitscheibe=[
+  [0,1,1,2,1,0,0,1,1,2,1,0,0,1,1,2,1,0,0,1,1,2,1,0], //Drehtellerachswinkel
+  [0,0,1,1,1,1,2,2,3,3,3,3,4,4,3,3,3,3,2,2,1,1,1,1], //Motor2Winkel
+  ];
+let Zi=1;
+let Zj=0;
+let Zt=0;
+let Zs=new Date();
+function ZZ(timestamp,ZS,Pos0,PosN,Durchlaufdauer,max) {
+  Zt=((timestamp/1000)%Durchlaufdauer)/Durchlaufdauer*ZS.length;
+  //Zt=0;
+  Zi=Math.floor(Zt);
+  Zj=(Zi+1)%ZS.length;
+  Zt=(Zj-Zt)*ZS[Zi]+(Zt-Zi)*ZS[Zj];
+  return Pos0+Zt/max*PosN;
+  }
+
 let Drehtellerachswinkel=0;
 function setze_Rotation(timestamp) {
+  Zt=-20*Math.PI+19; //-45; //18.6;
   let Motor2Winkel=-Math.abs((timestamp/1000)%10-5)*Math.PI*4+19;
+  Motor2Winkel=ZZ(timestamp,Zeitscheibe[0],18.6,-20*Math.PI,60,2);
+  Drehtellerachswinkel=timestamp/1000*3/5%(2*Math.PI);
+  Drehtellerachswinkel=ZZ(timestamp,Zeitscheibe[1],0,2*Math.PI,60,4);
   Schneckenradachse.setRotationFromEuler(new THREE.Euler(0,Math.PI/2,timestamp/1000*Math.PI*3,'XYZ'));
   Kippantriebsachse1.setRotationFromEuler(new THREE.Euler(0,Math.PI/2,Motor2Winkel,'XYZ'));
   Kippantriebsachse2.setRotationFromEuler(new THREE.Euler(0,Math.PI/2,-Motor2Winkel/3,'XYZ'));
   Kippantriebsachse3.setRotationFromEuler(new THREE.Euler(0,Math.PI/2,Motor2Winkel/9,'XYZ'));
   Kippantriebsachse4.setRotationFromEuler(new THREE.Euler(0,Math.PI/2,-Motor2Winkel/45-1,'XYZ'));
   Rueckdrueckachse.setRotationFromEuler(new THREE.Euler(0,Math.PI/2,-Motor2Winkel/45+1.2,'XYZ'));
-  Drehtellerachse.setRotationFromEuler(new THREE.Euler(0,0,(Drehtellerachswinkel=timestamp/1000*3/5%(2*Math.PI)),'XYZ'));
+  Drehtellerachse.setRotationFromEuler(new THREE.Euler(0,0,Drehtellerachswinkel,'XYZ'));
   //id_log1.innerText=Drehtellerachswinkel;
   if (Motor2Winkel<-15.2) {
     Deckelklappachse.lookAt(100,0,0);

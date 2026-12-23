@@ -8,12 +8,17 @@
   </head>
 
 <body>
-<!--img src="https://img.bricklink.com/ItemImage/PL/3660.png"/-->
+<!--img src="https://img.bricklink.com/ItemImage/PL/3006.png"/-->
 <div style="float:right" >
   <span id='id_brickText'> </span>
-  <img id="id_img1" src='undefined.jpg' height="100"/>
-  <!--img id="id_img1" src="6594.png"/-->
-  <img id="id_img2" src='undefined.jpg' height="100"/>
+  <object data="6595.png" type="image/png" height='100'>
+    <!-- Fallback -->
+    <img id="id_img1" src='https://img.bricklink.com/ItemImage/PN/39/3005.png' height="100"/>
+    </object>
+  <object data="6594.png" type="image/png" height='100'>
+    <!-- Fallback -->
+    <img id="id_img2" src='https://img.bricklink.com/ItemImage/PN/39/3005.png' height="100"/>
+    </object>
   </div>
 <button id='id_zurueck'>abbauen</button>
 <button id='id_weiter'>aufbauen</button> 
@@ -446,6 +451,7 @@ let Rueckdrueckachse=0;
 const Kippplattenebene=new THREE.Object3D();
 const Deckelplattenebene=new THREE.Object3D();
 let aktueller_Klotz=0;
+let Sensorachse=0;
 
 function init() {
 Grundplattenebene.position.set(-8*P,-3*P,0.02);
@@ -567,12 +573,12 @@ Deckelplattenebene.add(
 
 Grundplattenebene.add(
   a(aid, 20, 5,  0,12).add(//new THREE.AxesHelper(0.8),
-    P345(['6629'],0,0,6*3).children[1].add(
+    (Sensorachse=P345(['6629'],0,0,6*3)).children[1].add(
       a(aid,2,1.5,0,6).add(
         aktueller_Klotz=r(["6595","6594"],10,3,3),
         ).rotateY(-Math.PI/2),
       ).parent,
-    ).rotateZ(0.02),
+    ).rotateZ(Sensorachswinkel),
   b(['3004'],22,2,1*3,1,11,3),
   b(['3004'],24,2,1*3,1,11,3),
   );
@@ -580,6 +586,7 @@ Grundplattenebene.add(
 controls.object.position.set(0.8,1,0.5);
 aktueller_Klotz.getWorldPosition(controls.target);
 aktueller_Klotz=0;
+
 }
 
 let Startplatz=new THREE.Object3D(); //b(brickid,70,30,-180,6,1,1*3);
@@ -629,10 +636,13 @@ function zeichne_brickid() {
   if (aktueller_Klotz[1].userData) {
     id_Log2.innerHTML=JSON.stringify(aktueller_Klotz[1].userData);
     if (aktueller_Klotz[1].userData.brickid){
-      id_img1.src=aktueller_Klotz[1].userData.brickid[0]+'.png';
-      if (aktueller_Klotz[1].userData.brickid[1])
-        id_img2.src=aktueller_Klotz[1].userData.brickid[1]+'.png';
-        else id_img2.src='undefined.jpg';
+      id_img1.src='https://img.bricklink.com/ItemImage/PN/39/'+aktueller_Klotz[1].userData.brickid[0]+'.png';
+      id_img1.parentNode.data=aktueller_Klotz[1].userData.brickid[0]+'.png';
+      id_Log2.innerHTML=id_img1.parentNode.data;
+      if (aktueller_Klotz[1].userData.brickid[1]) {
+        id_img2.src='https://img.bricklink.com/ItemImage/PN/39/'+aktueller_Klotz[1].userData.brickid[1]+'.png';
+        id_img2.parentNode.data=aktueller_Klotz[1].userData.brickid[1]+'.png';
+        } else {id_img2.src='undefined.jpg';id_img2.parentNode.data='undefined.jpg'}
       id_brickText.innerHTML=aktueller_Klotz[1].userData.brickText;
       } else {
         id_img1.src='undefined.jpg';
@@ -764,14 +774,16 @@ function ZZ(timestamp,ZS,Pos0,PosN,Durchlaufdauer,max) {
 let Motor2Winkel=0;
 let Drehtellerachswinkel=0;
 let Rueckdrueckachswinkel=0;
+let Sensorachswinkel=0.02;
 function setze_Rotation(timestamp) {
   Zt=-20*Math.PI+19; //-45; //18.6;
   //Motor2Winkel=-Math.abs((timestamp/1000)%10-5)*Math.PI*4+19;
   Motor2Winkel=ZZ(timestamp,Zeitscheibe[0],18.6,-20*Math.PI,60,2);
   //Drehtellerachswinkel=timestamp/1000*3/5%(2*Math.PI);
   Drehtellerachswinkel=ZZ(timestamp,Zeitscheibe[1],0,2*Math.PI,60,4);
-  Rueckdrueckachswinkel=1.2;//1.8;//1.2; //-Motor2Winkel/45+1.2;
+  //Rueckdrueckachswinkel=1.2;//1.8;//1.2; //-Motor2Winkel/45+1.2;
   Rueckdrueckachswinkel=ZZ(timestamp,Zeitscheibe[2],0,1.8,60,3);
+  Sensorachswinkel=-1;
   Schneckenradachse.setRotationFromEuler(new THREE.Euler(0,Math.PI/2,timestamp/1000*Math.PI*3,'XYZ'));
   Kippantriebsachse1.setRotationFromEuler(new THREE.Euler(0,Math.PI/2,Motor2Winkel,'XYZ'));
   Kippantriebsachse2.setRotationFromEuler(new THREE.Euler(0,Math.PI/2,-Motor2Winkel/3,'XYZ'));

@@ -742,9 +742,12 @@ function bewege_aktuellen_Klotz() {
   }
 
 let Zeitscheibe=[
-  [0,1,1,2,1,0,0,1,1,2,1,0,0,1,1,2,1,0,0,1,1,2,1,0], //Drehtellerachswinkel
-  [0,0,1,1,1,1,2,2,3,3,3,3,4,4,3,3,3,3,2,2,1,1,1,1], //Motor2Winkel
+  [0,1,1,2,1,0,0,1,1,2,1,0,0,1,1,2,1,0,0,1,1,2,1,0], //Motor2Winkel
+  [0,0,1,1,1,1,2,2,3,3,3,3,4,4,3,3,3,3,2,2,1,1,1,1], //Drehtellerachswinkel
+  [2,3,2,2,2,1,0,1,2,3,2,2,2,3,2,2,2,1,0,1,2,3,2,2,
+   2,3,2,2,2,1,0,1,2,3,2,2,2,3,2,2,2,1,0,1,2,3,2,2], //
   ];
+  
 let Zi=1;
 let Zj=0;
 let Zt=0;
@@ -758,19 +761,23 @@ function ZZ(timestamp,ZS,Pos0,PosN,Durchlaufdauer,max) {
   return Pos0+Zt/max*PosN;
   }
 
+let Motor2Winkel=0;
 let Drehtellerachswinkel=0;
+let Rueckdrueckachswinkel=0;
 function setze_Rotation(timestamp) {
   Zt=-20*Math.PI+19; //-45; //18.6;
-  let Motor2Winkel=-Math.abs((timestamp/1000)%10-5)*Math.PI*4+19;
+  //Motor2Winkel=-Math.abs((timestamp/1000)%10-5)*Math.PI*4+19;
   Motor2Winkel=ZZ(timestamp,Zeitscheibe[0],18.6,-20*Math.PI,60,2);
-  Drehtellerachswinkel=timestamp/1000*3/5%(2*Math.PI);
+  //Drehtellerachswinkel=timestamp/1000*3/5%(2*Math.PI);
   Drehtellerachswinkel=ZZ(timestamp,Zeitscheibe[1],0,2*Math.PI,60,4);
+  Rueckdrueckachswinkel=1.2;//1.8;//1.2; //-Motor2Winkel/45+1.2;
+  Rueckdrueckachswinkel=ZZ(timestamp,Zeitscheibe[2],0,1.8,60,3);
   Schneckenradachse.setRotationFromEuler(new THREE.Euler(0,Math.PI/2,timestamp/1000*Math.PI*3,'XYZ'));
   Kippantriebsachse1.setRotationFromEuler(new THREE.Euler(0,Math.PI/2,Motor2Winkel,'XYZ'));
   Kippantriebsachse2.setRotationFromEuler(new THREE.Euler(0,Math.PI/2,-Motor2Winkel/3,'XYZ'));
   Kippantriebsachse3.setRotationFromEuler(new THREE.Euler(0,Math.PI/2,Motor2Winkel/9,'XYZ'));
   Kippantriebsachse4.setRotationFromEuler(new THREE.Euler(0,Math.PI/2,-Motor2Winkel/45-1,'XYZ'));
-  Rueckdrueckachse.setRotationFromEuler(new THREE.Euler(0,Math.PI/2,-Motor2Winkel/45+1.2,'XYZ'));
+  Rueckdrueckachse.setRotationFromEuler(new THREE.Euler(0,Math.PI/2,Rueckdrueckachswinkel,'XYZ'));
   Drehtellerachse.setRotationFromEuler(new THREE.Euler(0,0,Drehtellerachswinkel,'XYZ'));
   //id_log1.innerText=Drehtellerachswinkel;
   if (Motor2Winkel<-15.2) {

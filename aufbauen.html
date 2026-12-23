@@ -642,7 +642,9 @@ function zeichne_brickid() {
     }  
   }
 
+let abauf=0;
 function weiter() {
+  abauf=1;
   if (recind==recorder.length) return; 
   control_time=frametime;
   recorder[recind].visible=true;//nur für recind=0;
@@ -663,16 +665,17 @@ function weiter() {
     ri.material.wireframe=false;
     }
   scene.attach(aktueller_Klotz[1]);
-  setze_Rotation(frametime+4000);
+  setze_Rotation(frametime+2000);
   recorder[recind].getWorldPosition(Endposition);
   recorder[recind].getWorldQuaternion(Endquaternion);
-  setze_Rotation(frametime+0);
+  setze_Rotation(frametime+2000);
   recorder[recind].getWorldPosition(Anfangsposition);
   recorder[recind].getWorldQuaternion(Anfangsquaternion);
   recorder[recind].getWorldPosition(neue_Targetposition);
   }
 
 function zurueck() {
+  abauf=0;
   if (recind==0) return;
   control_time=frametime;
   if (aktueller_Klotz!=0) {
@@ -711,8 +714,8 @@ function bewege_aktuellen_Klotz() {
   if (recind<recorder.length) controls.target.lerp(neue_Targetposition,(frametime-control_time)/100000);
   if (aktueller_Klotz!=0) {
     //alert(aktueller_Klotz);
-    if (aktueller_Klotz[2]<2) {
-      aktueller_Klotz[2]=(frametime-control_time)/2000;
+    if ((frametime-control_time)/2000<2) {
+      aktueller_Klotz[2]=((frametime-control_time)/2000+abauf*1)%2;
       let p1=new THREE.Vector3();
       let p4=new THREE.Vector3();
       let p2=new THREE.Quaternion();
@@ -727,10 +730,10 @@ function bewege_aktuellen_Klotz() {
       } else {
         control_time=frametime;
         aktueller_Klotz[2]=0;
-        setze_Rotation(frametime+4000);
+        setze_Rotation(frametime+4000-abauf*2000);
         recorder[recind].getWorldPosition(Endposition);
         recorder[recind].getWorldQuaternion(Endquaternion);
-        setze_Rotation(frametime);
+        setze_Rotation(frametime+abauf*2000);
         recorder[recind].getWorldPosition(Anfangsposition);
         recorder[recind].getWorldQuaternion(Anfangsquaternion);
         }

@@ -572,8 +572,8 @@ Deckelplattenebene.add(
   );
 
 Grundplattenebene.add(
-  a(aid, 20, 5,  0,12).add(//new THREE.AxesHelper(0.8),
-    (Sensorachse=P345(['6629'],0,0,6*3)).children[1].add(
+  (Sensorachse=a(aid, 20, 5,  0,12)).add(//new THREE.AxesHelper(0.8),
+    P345(['6629'],0,0,6*3).children[1].add(
       a(aid,2,1.5,0,6).add(
         aktueller_Klotz=r(["6595","6594"],10,3,3),
         ).rotateY(-Math.PI/2),
@@ -755,7 +755,9 @@ let Zeitscheibe=[
   [0,1,1,2,1,0,0,1,1,2,1,0,0,1,1,2,1,0,0,1,1,2,1,0], //Motor2Winkel
   [0,0,1,1,1,1,2,2,3,3,3,3,4,4,3,3,3,3,2,2,1,1,1,1], //Drehtellerachswinkel
   [2,3,2,2,2,1,0,1,2,3,2,2,2,3,2,2,2,1,0,1,2,3,2,2,
-   2,3,2,2,2,1,0,1,2,3,2,2,2,3,2,2,2,1,0,1,2,3,2,2], //
+   2,3,2,2,2,1,0,1,2,3,2,2,2,3,2,2,2,1,0,1,2,3,2,2], //Rueckdrueckachswinkel
+  [0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1,
+   0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1], //Sensorachswinkel
   ];
   
 let Zi=1;
@@ -766,8 +768,8 @@ function ZZ(timestamp,ZS,Pos0,PosN,Durchlaufdauer,max) {
   Zt=((timestamp/1000)%Durchlaufdauer)/Durchlaufdauer*ZS.length;
   //Zt=0;
   Zi=Math.floor(Zt);
-  Zj=(Zi+1)%ZS.length;
-  Zt=(Zj-Zt)*ZS[Zi]+(Zt-Zi)*ZS[Zj];
+  Zj=(Zi+1);
+  Zt=(Zj-Zt)*ZS[Zi]+(Zt-Zi)*ZS[Zj%ZS.length];
   return Pos0+Zt/max*PosN;
   }
 
@@ -783,7 +785,9 @@ function setze_Rotation(timestamp) {
   Drehtellerachswinkel=ZZ(timestamp,Zeitscheibe[1],0,2*Math.PI,60,4);
   //Rueckdrueckachswinkel=1.2;//1.8;//1.2; //-Motor2Winkel/45+1.2;
   Rueckdrueckachswinkel=ZZ(timestamp,Zeitscheibe[2],0,1.8,60,3);
-  Sensorachswinkel=-1;
+  //Sensorachswinkel=0.02;
+  Sensorachswinkel=ZZ(timestamp,Zeitscheibe[3],0.02,0.4,60,1);
+  Sensorachse.setRotationFromEuler(new THREE.Euler(0,0,Sensorachswinkel,'XYZ'));
   Schneckenradachse.setRotationFromEuler(new THREE.Euler(0,Math.PI/2,timestamp/1000*Math.PI*3,'XYZ'));
   Kippantriebsachse1.setRotationFromEuler(new THREE.Euler(0,Math.PI/2,Motor2Winkel,'XYZ'));
   Kippantriebsachse2.setRotationFromEuler(new THREE.Euler(0,Math.PI/2,-Motor2Winkel/3,'XYZ'));
